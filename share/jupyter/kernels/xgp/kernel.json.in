@@ -1,0 +1,11 @@
+{
+  "display_name": "gp 2.15 (xgp)",
+  "argv": [
+      "@XEUS_GP_KERNELSPEC_PATH@xgp",
+      "-f",
+      "{connection_file}"
+  ],
+  "language": "gp",
+  "metadata": {"debugger": false
+  }
+}
