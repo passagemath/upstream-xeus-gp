@@ -11,7 +11,7 @@
 # with the package; see the file 'COPYING'. If not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
-cmake_minimum_required(VERSION 3.4.3)
+cmake_minimum_required(VERSION 3.5)
 project(xeus-gp)
 set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake;${CMAKE_MODULE_PATH}")
 
@@ -227,6 +227,8 @@ if (XEUS_GP_BUILD_SHARED)
     # Build libraries
     xeus_gp_create_target(xeus-gp SHARED xeus-gp)
     list(APPEND XEUS_GP_TARGETS xeus-gp)
+    target_link_libraries(xeus-gp PRIVATE pari)
+    target_link_libraries(xeus-gp PRIVATE readline)
 endif ()
 
 if (XEUS_GP_BUILD_STATIC)
@@ -238,6 +240,8 @@ if (XEUS_GP_BUILD_STATIC)
         xeus_gp_create_target(xeus-gp-static STATIC xeus-gp)
     endif ()
     list(APPEND XEUS_GP_TARGETS xeus-gp-static)
+    target_link_libraries(xeus-gp PRIVATE pari)
+    target_link_libraries(xeus-gp PRIVATE readline)
 endif ()
 
 # xgp
@@ -249,8 +253,6 @@ if (XEUS_GP_BUILD_EXECUTABLE)
     xeus_gp_set_common_options(xgp)
     xeus_gp_set_kernel_options(xgp)
     target_link_libraries(xgp PRIVATE xeus-zmq)
-    target_link_libraries(xgp PRIVATE pari)
-    target_link_libraries(xgp PRIVATE readline)
 endif()
 
 
