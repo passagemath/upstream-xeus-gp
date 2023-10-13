@@ -120,13 +120,13 @@ extern "C"
     {
       T->width   = plot_width;
       T->height  = plot_height;
-      T->hunit   = 3;   //
-      T->vunit   = 3;   //
-      T->fwidth  = 9;   // font width
-      T->fheight = 12;  //   and height
+      T->hunit   = 3;
+      T->vunit   = 3;
+      T->fwidth  = 9;
+      T->fheight = 12;
       gp_get_ploth_default_sizes(T);
-      T->dwidth  = 0;   // display width
-      T->dheight = 0;   //   and height
+      T->dwidth  = 0;
+      T->dheight = 0;
       T->draw = &pari_xeus_draw;
     }
     
@@ -232,9 +232,6 @@ namespace xeus_gp
             pub_data["text/plain"] = "";
           else
             pub_data["text/plain"] = GSTR(GENtoGENstr(z));
-          // If silent is set to true, do not publish anything!
-          // Otherwise:
-        // Publish the execution result
         if (!silent)
         {
           if (err == 0)
@@ -242,13 +239,6 @@ namespace xeus_gp
           else if (typ(z)==t_ERROR)
             publish_execution_error("Error",pari_err2str(z),{});
         }
-        // You can also use this method for publishing errors to the client, if the code
-        // failed to execute
-        // publish_execution_error(error_name, error_value, error_traceback);
-        // publish_execution_error("TypeError", "123", {"!@#$", "*(*"});
-
-
-        // Use Helpers that create replies to the server to be returned
         if (!err)
           return xeus::create_successful_reply();
         else
