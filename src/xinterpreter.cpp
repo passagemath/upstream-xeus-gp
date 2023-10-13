@@ -276,7 +276,7 @@ namespace xeus_gp
         nl::json nj;
         long pos;
         char ** c = pari_completion_matches(&pari_rl, code.c_str(), cursor_pos,&pos);
-        while (*c) nj.push_back(*c++);
+        if (c) while (*c) nj.push_back(*c++);
         return xeus::create_complete_reply(nj, pos, cursor_pos);
     }
 
