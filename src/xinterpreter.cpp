@@ -267,6 +267,7 @@ namespace xeus_gp
         pariErr->puts  = xeus_err_puts;
         pariErr->flush = xeus_err_flush;
         pari_xeus_plot_init(640,400);
+        sd_help("gphelp -detex -utf8 -ch 4 -cb 0 -cu 2",0);
         pari_init_rl();
     }
 
