@@ -186,10 +186,11 @@ namespace xeus_gp
         volatile int err = 0;
         volatile GEN z = gnil;
         volatile long t = 0, r = 0;
-        volatile pari_sp av = avma;
+        volatile pari_sp av;
 	const char * str = code.c_str();
         struct gp_context rec;
         long er;
+        set_avma(av = pari_mainstack->top);
         gp_context_save(&rec);
         if ((er = setjmp(pari_xeus_env)))
         { /* recover: jump from error [ > 0 ] or allocatemem [ -1 ] */
@@ -235,13 +236,14 @@ namespace xeus_gp
           pari_puts(".\n");
         }
         if (GP_DATA->simplify) z = simplify_shallow(z);
-        pari_add_hist(z, t, r);
+        if (err == 0)
+          pari_add_hist(z, t, r);
         if (!silent && (err || !is_silent(str)))
         {
           if (z == gnil)
             pub_data["text/plain"] = "";
           else
-            pub_data["text/plain"] = GSTR(GENtoGENstr(z));
+            pub_data["text/plain"] = stack_sprintf("%%%ld = %Ps\n", GP_DATA->hist->total, z);
           if (err == 0)
             publish_execution_result(execution_counter, std::move(pub_data), nl::json::object());
           else if (typ(z)==t_ERROR)
