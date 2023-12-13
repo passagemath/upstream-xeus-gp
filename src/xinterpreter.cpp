@@ -129,7 +129,7 @@ extern "C"
       T->dheight = 0;
       T->draw = &pari_xeus_draw;
     }
-    
+
     void
     pari_xeus_plot_init(long width, long height)
     {
@@ -137,26 +137,33 @@ extern "C"
       plot_height = height;
       pari_set_plot_engine(pari_xeus_get_plot);
     }
-    static void xeus_out_putch(char c) 
+    static void xeus_out_putch(char c)
     {
       const char s[2] = {c, 0};
       ((xeus::xinterpreter*)Cthis)->publish_stream("stdout", s);
     }
-    static void xeus_out_puts(const char*s) 
+    static void xeus_out_puts(const char*s)
     {
       ((xeus::xinterpreter*)Cthis)->publish_stream("stdout", s);
     }
     static void xeus_out_flush(void) {}
-    static void xeus_err_putch(char c) 
+    static void xeus_err_putch(char c)
     {
       const char s[2] = {c, 0};
       ((xeus::xinterpreter*)Cthis)->publish_stream("stderr", s);
     }
-    static void xeus_err_puts(const char*s) 
+    static void xeus_err_puts(const char*s)
     {
       ((xeus::xinterpreter*)Cthis)->publish_stream("stderr", s);
     }
     static void xeus_err_flush(void) {}
+    static int
+    is_silent(const char *s)
+    {
+      long l = strlen(s)-1;
+      while (l>=0 && (s[l]==' ' || s[l]=='\n' || s[l]=='\t')) l--;
+      return s[l] == ';';
+    }
 }
 
 namespace nl = nlohmann;
@@ -186,12 +193,13 @@ namespace xeus_gp
         gp_context_save(&rec);
         if ((er = setjmp(pari_xeus_env)))
         { /* recover: jump from error [ > 0 ] or allocatemem [ -1 ] */
-          if (er > 0) 
+          if (er > 0)
             gp_context_restore(&rec);
           else
             gp_context_save(&rec);
           set_avma(av = pari_mainstack->top);
           parivstack_reset();
+          err = 1;
         }
         else
         {
@@ -206,34 +214,34 @@ namespace xeus_gp
             z = gp_read_str_multiline(str, NULL);
           } pari_ENDCATCH;
         }
-          pari_alarm(0);
-          t = timer_delay(GP_DATA->T);
-          r = walltimer_delay(GP_DATA->Tw);
-          if (! pari_last_was_newline()) pari_putc('\n');
-          if (t && GP_DATA->chrono)
+        pari_alarm(0);
+        t = timer_delay(GP_DATA->T);
+        r = walltimer_delay(GP_DATA->Tw);
+        if (! pari_last_was_newline()) pari_putc('\n');
+        if (t && GP_DATA->chrono)
+        {
+          if (pari_mt_nbthreads==1)
           {
-            if (pari_mt_nbthreads==1)
-            {
-              pari_puts("time = ");
-              pari_puts(gp_format_time(t));
-            }
-            else
-            {
-              pari_puts("cpu time = ");
-              pari_puts(gp_format_time(t));
-              pari_puts(", real time = ");
-              pari_puts(gp_format_time(r));
-            }
-            pari_puts(".\n");
+            pari_puts("time = ");
+            pari_puts(gp_format_time(t));
           }
-          if (GP_DATA->simplify) z = simplify_shallow(z);
-          pari_add_hist(z, t, r);
+          else
+          {
+            pari_puts("cpu time = ");
+            pari_puts(gp_format_time(t));
+            pari_puts(", real time = ");
+            pari_puts(gp_format_time(r));
+          }
+          pari_puts(".\n");
+        }
+        if (GP_DATA->simplify) z = simplify_shallow(z);
+        pari_add_hist(z, t, r);
+        if (!silent && (err || !is_silent(str)))
+        {
           if (z == gnil)
             pub_data["text/plain"] = "";
           else
             pub_data["text/plain"] = GSTR(GENtoGENstr(z));
-        if (!silent)
-        {
           if (err == 0)
             publish_execution_result(execution_counter, std::move(pub_data), nl::json::object());
           else if (typ(z)==t_ERROR)
@@ -246,19 +254,19 @@ namespace xeus_gp
     }
     void interpreter::configure_impl()
     {
-        pari_init(8000000,1000000);
-        cb_pari_err_recover = gp_err_recover;
-        disable_color = 0;
-        Cthis = (void*)this;
-        pariOut->putch = xeus_out_putch;
-        pariOut->puts  = xeus_out_puts;
-        pariOut->flush = xeus_out_flush;
-        pariErr->putch = xeus_err_putch;
-        pariErr->puts  = xeus_err_puts;
-        pariErr->flush = xeus_err_flush;
-        pari_xeus_plot_init(640,400);
-        sd_help("gphelp -detex -utf8 -ch 4 -cb 0 -cu 2",0);
-        pari_init_rl();
+      pari_init(8000000,1000000);
+      cb_pari_err_recover = gp_err_recover;
+      disable_color = 0;
+      Cthis = (void*)this;
+      pariOut->putch = xeus_out_putch;
+      pariOut->puts  = xeus_out_puts;
+      pariOut->flush = xeus_out_flush;
+      pariErr->putch = xeus_err_putch;
+      pariErr->puts  = xeus_err_puts;
+      pariErr->flush = xeus_err_flush;
+      pari_xeus_plot_init(640,400);
+      sd_help("gphelp -detex -utf8 -ch 4 -cb 0 -cu 2",0);
+      pari_init_rl();
     }
 
     nl::json interpreter::is_complete_request_impl(const std::string& code)
@@ -284,12 +292,10 @@ namespace xeus_gp
                                                       int /*cursor_pos*/,
                                                       int /*detail_level*/)
     {
-        
-        return xeus::create_inspect_reply(true/*found*/, 
+        return xeus::create_inspect_reply(true/*found*/,
             {{std::string("text/plain"), std::string("hello!")}}, /*data*/
             {{std::string("text/plain"), std::string("hello!")}}  /*meta-data*/
         );
-         
     }
 
     void interpreter::shutdown_request_impl() {
