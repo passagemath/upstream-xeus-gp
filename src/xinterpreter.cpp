@@ -48,6 +48,7 @@ extern "C"
 
     void gp_err_recover(long numerr) { longjmp(pari_xeus_env, numerr); }
 
+#if 0
     void
     pari_xeus_help(const char *s)
     {
@@ -58,6 +59,7 @@ extern "C"
       pari_err(e_MISC,"Help: %s/help/%s",url,s);
     #endif
     }
+#endif
 
 #if 1
     static GEN
@@ -243,7 +245,11 @@ namespace xeus_gp
           if (z == gnil)
             pub_data["text/plain"] = "";
           else
-            pub_data["text/plain"] = stack_sprintf("%%%ld = %Ps\n", GP_DATA->hist->total, z);
+          {
+            char * s = GENtostr(z);
+            pub_data["text/plain"] = stack_sprintf("%%%ld = %Ps\n", GP_DATA->hist->total, strtoGENstr(s));
+            pari_free(s);
+          }
           if (err == 0)
             publish_execution_result(execution_counter, std::move(pub_data), nl::json::object());
           else if (typ(z)==t_ERROR)
@@ -256,9 +262,12 @@ namespace xeus_gp
     }
     void interpreter::configure_impl()
     {
-      pari_init(8000000,1000000);
+      pari_init(8000000,1048576);
+      paristack_setsize(8000000,1000000000);
       cb_pari_err_recover = gp_err_recover;
       disable_color = 0;
+      GP_DATA->fmt->prettyp = 2;
+      GP_DATA->fmt->sp = 1;
       Cthis = (void*)this;
       pariOut->putch = xeus_out_putch;
       pariOut->puts  = xeus_out_puts;
@@ -277,7 +286,7 @@ namespace xeus_gp
         // and use `create_is_complete_reply` with the corresponding status
         // "unknown", "incomplete", "invalid", "complete"
         (void) code;
-        return xeus::create_is_complete_reply("complete"/*status*/, "   "/*indent*/);
+        return xeus::create_is_complete_reply("unknown"/*status*/, "   "/*indent*/);
     }
 
     nl::json interpreter::complete_request_impl(const std::string& code,
@@ -294,10 +303,7 @@ namespace xeus_gp
                                                       int /*cursor_pos*/,
                                                       int /*detail_level*/)
     {
-        return xeus::create_inspect_reply(true/*found*/,
-            {{std::string("text/plain"), std::string("hello!")}}, /*data*/
-            {{std::string("text/plain"), std::string("hello!")}}  /*meta-data*/
-        );
+        return xeus::create_inspect_reply(false/*found*/);
     }
 
     void interpreter::shutdown_request_impl() {
