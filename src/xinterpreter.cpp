@@ -159,13 +159,6 @@ extern "C"
       ((xeus::xinterpreter*)Cthis)->publish_stream("stderr", s);
     }
     static void xeus_err_flush(void) {}
-    static int
-    is_silent(const char *s)
-    {
-      long l = strlen(s)-1;
-      while (l>=0 && (s[l]==' ' || s[l]=='\n' || s[l]=='\t')) l--;
-      return s[l] == ';';
-    }
 }
 
 namespace nl = nlohmann;
@@ -190,6 +183,7 @@ namespace xeus_gp
         volatile long t = 0, r = 0;
         volatile pari_sp av;
 	const char * str = code.c_str();
+        char last = 0;
         struct gp_context rec;
         long er;
         set_avma(av = pari_mainstack->top);
@@ -214,7 +208,7 @@ namespace xeus_gp
             z = pari_err_last();
             err = 1;
           }  pari_TRY {
-            z = gp_read_str_multiline(str, NULL);
+            z = gp_read_str_multiline(str, &last);
           } pari_ENDCATCH;
         }
         pari_alarm(0);
@@ -240,7 +234,7 @@ namespace xeus_gp
         if (GP_DATA->simplify) z = simplify_shallow(z);
         if (err == 0)
           pari_add_hist(z, t, r);
-        if (!silent && (err || !is_silent(str)))
+        if (!silent && (err || last!=';'))
         {
           if (z == gnil)
             pub_data["text/plain"] = "";
