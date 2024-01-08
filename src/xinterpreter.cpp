@@ -63,7 +63,7 @@ extern "C"
 
 #if 1
     static GEN
-    pari_base64(const char *s)
+    pari_xeus_base64(const char *s)
     {
       static const char *base64 =
         "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -87,7 +87,7 @@ extern "C"
     {
         pari_sp av = avma;
         nl::json pub_data, pub_metadata, pub_transcient;
-        GEN svg  = pari_base64(rect2svg(w,x,y,NULL));
+        GEN svg  = pari_xeus_base64(rect2svg(w,x,y,NULL));
         (void) T;
         pub_data["text/html"] = stack_sprintf("<img src=\"data:image/svg+xml;charset=utf-8;base64,%Ps\">\n", svg);
         pub_metadata["image/text"] =  "PARI PLOT";
