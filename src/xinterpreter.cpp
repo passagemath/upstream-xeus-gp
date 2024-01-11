@@ -312,8 +312,8 @@ namespace xeus_gp
         const std::string  implementation_version = XEUS_GP_VERSION;
         const std::string  language_name = "gp";
         const std::string  language_version = PARIVERSION;
-        const std::string  language_mimetype = "text/x-gp";;
-        const std::string  language_file_extension = "gp";;
+        const std::string  language_mimetype = "text/x-gp";
+        const std::string  language_file_extension = ".gp";
         const std::string  language_pygments_lexer = "gp";
         const std::string  language_codemirror_mode = "";
         const std::string  language_nbconvert_exporter = "";
