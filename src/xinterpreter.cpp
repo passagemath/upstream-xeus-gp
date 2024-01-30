@@ -112,6 +112,7 @@ extern "C"
 #endif
     static long plot_width, plot_height;
     static pari_rl_interface pari_rl;
+
     static void pari_init_rl(void)
     {
       pari_use_readline(pari_rl);
@@ -152,13 +153,24 @@ extern "C"
     static void xeus_err_putch(char c)
     {
       const char s[2] = {c, 0};
-      ((xeus::xinterpreter*)Cthis)->publish_stream("stderr", s);
+      ((xeus::xinterpreter*)Cthis)->publish_stream("stdout", s);
     }
     static void xeus_err_puts(const char*s)
     {
-      ((xeus::xinterpreter*)Cthis)->publish_stream("stderr", s);
+      ((xeus::xinterpreter*)Cthis)->publish_stream("stdout", s);
     }
     static void xeus_err_flush(void) {}
+    static void xeus_display_hist(long n)
+    {
+      nl::json pub_data;
+      static pari_str S;
+      str_init(&S, 0);
+      str_display_hist(&S, n);
+      str_putc(&S,0);
+      pub_data["text/plain"] = S.string;
+      ((xeus::xinterpreter*)Cthis)->publish_execution_result(n, std::move(pub_data), nl::json::object());
+      pari_free(S.string);
+    }
 }
 
 namespace nl = nlohmann;
@@ -170,99 +182,41 @@ namespace xeus_gp
         xeus::register_interpreter(this);
     }
 
-    nl::json interpreter::execute_request_impl(int execution_counter, // Typically the cell number
-                                                      const  std::string & code, // Code to execute
-                                                      bool silent,
-                                                      bool /*store*/,
-                                                      nl::json /*user_expressions*/,
-                                                      bool /*allow_stdin*/)
+    nl::json interpreter::execute_request_impl(int /*execution_counter*/, // Typically the cell number
+                                               const  std::string & code, // Code to execute
+                                               bool,
+                                               bool /*store*/,
+                                               nl::json /*user_expressions*/,
+                                               bool /*allow_stdin*/)
     {
-        nl::json pub_data;
-        volatile int err = 0;
-        volatile GEN z = gnil;
-        volatile long t = 0, r = 0;
-        volatile pari_sp av;
-	const char * str = code.c_str();
-        char last = 0;
-        struct gp_context rec;
-        long er;
-        set_avma(av = pari_mainstack->top);
-        gp_context_save(&rec);
-        if ((er = setjmp(pari_xeus_env)))
-        { /* recover: jump from error [ > 0 ] or allocatemem [ -1 ] */
-          if (er > 0)
-            gp_context_restore(&rec);
-          else
-            gp_context_save(&rec);
-          set_avma(av = pari_mainstack->top);
-          parivstack_reset();
-          err = 1;
-        }
+      const char * str = code.c_str();
+      struct gp_context rec;
+      long er, res;
+      gp_context_save(&rec);
+      if ((er = setjmp(pari_xeus_env)))
+      { /* recover: jump from error [ > 0 ] or allocatemem [ -1 ] */
+        if (er > 0)
+          gp_context_restore(&rec);
         else
-        {
-          timer_start(GP_DATA->T);
-          walltimer_start(GP_DATA->Tw);
-          pari_set_last_newline(1);
-          pari_CATCH(CATCH_ALL)
-          {
-            z = pari_err_last();
-            err = 1;
-          }  pari_TRY {
-            z = gp_read_str_multiline(str, &last);
-          } pari_ENDCATCH;
-        }
-        pari_alarm(0);
-        t = timer_delay(GP_DATA->T);
-        r = walltimer_delay(GP_DATA->Tw);
-        if (! pari_last_was_newline()) pari_putc('\n');
-        if (t && GP_DATA->chrono)
-        {
-          if (pari_mt_nbthreads==1)
-          {
-            pari_puts("time = ");
-            pari_puts(gp_format_time(t));
-          }
-          else
-          {
-            pari_puts("cpu time = ");
-            pari_puts(gp_format_time(t));
-            pari_puts(", real time = ");
-            pari_puts(gp_format_time(r));
-          }
-          pari_puts(".\n");
-        }
-        if (GP_DATA->simplify) z = simplify_shallow(z);
-        if (err == 0)
-          pari_add_hist(z, t, r);
-        if (!silent && (err || last!=';'))
-        {
-          if (z == gnil)
-            pub_data["text/plain"] = "";
-          else
-          {
-            char * s = GENtostr(z);
-            pub_data["text/plain"] = stack_sprintf("%%%ld = %Ps\n", GP_DATA->hist->total, strtoGENstr(s));
-            pari_free(s);
-          }
-          if (err == 0)
-            publish_execution_result(execution_counter, std::move(pub_data), nl::json::object());
-          else if (typ(z)==t_ERROR)
-            publish_execution_error("Error",pari_err2str(z),{});
-        }
-        if (!err)
-          return xeus::create_successful_reply();
-        else
-          return xeus::create_error_reply();
+          gp_context_save(&rec);
+        set_avma(pari_mainstack->top);
+        parivstack_reset();
+      } else
+        res = gp_embedded(str);
+      if (!res)
+        return xeus::create_successful_reply();
+      else
+        return xeus::create_error_reply();
     }
+
     void interpreter::configure_impl()
     {
-      pari_init(8000000,1048576);
-      paristack_setsize(8000000,1000000000);
+      gp_embedded_init(8000000,1000000000);
       cb_pari_err_recover = gp_err_recover;
-      disable_color = 0;
       GP_DATA->fmt->prettyp = 2;
       GP_DATA->fmt->sp = 1;
       Cthis = (void*)this;
+      cb_pari_display_hist = xeus_display_hist;
       pariOut->putch = xeus_out_putch;
       pariOut->puts  = xeus_out_puts;
       pariOut->flush = xeus_out_flush;
@@ -271,6 +225,7 @@ namespace xeus_gp
       pariErr->flush = xeus_err_flush;
       pari_xeus_plot_init(640,400);
       sd_help("gphelp -detex -utf8 -ch 4 -cb 0 -cu 2",0);
+      sd_colors("brightfg",0);
       pari_init_rl();
     }
 
