@@ -45,6 +45,7 @@ extern "C"
 {
     static void *Cthis;
     static jmp_buf pari_xeus_env;
+    static int newres;
 
     void gp_err_recover(long numerr) { longjmp(pari_xeus_env, numerr); }
 
@@ -61,7 +62,6 @@ extern "C"
     }
 #endif
 
-#if 1
     static void
     pari_xeus_draw(PARI_plot *T, GEN w, GEN x, GEN y)
     {
@@ -75,21 +75,6 @@ extern "C"
         ((xeus::xinterpreter*)Cthis)->display_data(pub_data,pub_metadata,pub_transcient);
         set_avma(av);
     }
-#else
-    static void
-    pari_xeus_draw(PARI_plot *T, GEN w, GEN x, GEN y)
-    {
-        pari_xeus_draw2(T,w,x,y);
-        pari_sp av = avma;
-        nl::json pub_data, pub_metadata, pub_transcient;
-        (void) T;
-        pub_data["image/svg+xml"] =  rect2svg(w,x,y,NULL);
-        pub_metadata["image/text"] =  "PARI PLOT";
-        pub_transcient["image/text"] =  "PARI/GP";
-        ((xeus::xinterpreter*)Cthis)->display_data(pub_data,pub_metadata,pub_transcient);
-        set_avma(av);
-    }
-#endif
     static long plot_width, plot_height;
     static pari_rl_interface pari_rl;
 
@@ -120,37 +105,37 @@ extern "C"
       plot_height = height;
       pari_set_plot_engine(pari_xeus_get_plot);
     }
+    static void xeus_puts(const char*s)
+    {
+      if (newres)
+      {
+        nl::json pub_data;
+        pub_data["text/plain"] = "";
+        ((xeus::xinterpreter*)Cthis)->publish_execution_result(newres, std::move(pub_data), nl::json::object());
+        newres = 0;
+      }
+      ((xeus::xinterpreter*)Cthis)->publish_stream("stdout", s);
+    }
     static void xeus_out_putch(char c)
     {
       const char s[2] = {c, 0};
-      ((xeus::xinterpreter*)Cthis)->publish_stream("stdout", s);
+      xeus_puts(s);
     }
     static void xeus_out_puts(const char*s)
     {
-      ((xeus::xinterpreter*)Cthis)->publish_stream("stdout", s);
+      xeus_puts(s);
     }
     static void xeus_out_flush(void) {}
     static void xeus_err_putch(char c)
     {
       const char s[2] = {c, 0};
-      ((xeus::xinterpreter*)Cthis)->publish_stream("stdout", s);
+      xeus_puts(s);
     }
     static void xeus_err_puts(const char*s)
     {
-      ((xeus::xinterpreter*)Cthis)->publish_stream("stdout", s);
+      xeus_puts(s);
     }
     static void xeus_err_flush(void) {}
-    static void xeus_display_hist(long n)
-    {
-      nl::json pub_data;
-      static pari_str S;
-      str_init(&S, 0);
-      str_display_hist(&S, n);
-      str_putc(&S,0);
-      pub_data["text/plain"] = S.string;
-      ((xeus::xinterpreter*)Cthis)->publish_execution_result(n, std::move(pub_data), nl::json::object());
-      pari_free(S.string);
-    }
 }
 
 namespace nl = nlohmann;
@@ -162,7 +147,7 @@ namespace xeus_gp
         xeus::register_interpreter(this);
     }
 
-    nl::json interpreter::execute_request_impl(int /*execution_counter*/, // Typically the cell number
+    nl::json interpreter::execute_request_impl(int n/*execution_counter*/, // Typically the cell number
                                                const  std::string & code, // Code to execute
                                                bool,
                                                bool /*store*/,
@@ -173,6 +158,7 @@ namespace xeus_gp
       struct gp_context rec;
       long er, res;
       gp_context_save(&rec);
+      newres = n;
       if ((er = setjmp(pari_xeus_env)))
       { /* recover: jump from error [ > 0 ] or allocatemem [ -1 ] */
         if (er > 0)
@@ -182,7 +168,11 @@ namespace xeus_gp
         set_avma(pari_mainstack->top);
         parivstack_reset();
       } else
+      {
+        os_signal(SIGINT, pari_sighandler);
         res = gp_embedded(str);
+        os_signal(SIGINT, SIG_IGN);
+      }
       if (!res)
         return xeus::create_successful_reply();
       else
@@ -192,11 +182,11 @@ namespace xeus_gp
     void interpreter::configure_impl()
     {
       gp_embedded_init(8000000,1000000000);
+      os_signal(SIGINT, SIG_IGN);
       cb_pari_err_recover = gp_err_recover;
       GP_DATA->fmt->prettyp = 2;
       GP_DATA->fmt->sp = 1;
       Cthis = (void*)this;
-      cb_pari_display_hist = xeus_display_hist;
       pariOut->putch = xeus_out_putch;
       pariOut->puts  = xeus_out_puts;
       pariOut->flush = xeus_out_flush;
