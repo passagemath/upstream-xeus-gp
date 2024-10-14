@@ -325,3 +325,11 @@ if (XEUS_GP_INSTALL_CMAKE_FILES)
               DESTINATION ${XEUS_GP_CMAKECONFIG_INSTALL_DIR})
   endif ()
 endif ()
+
+# Build tarball from git
+
+set(ARCHIVE_NAME ${PROJECT_NAME}-${${PROJECT_NAME}_VERSION})
+add_custom_target(dist
+    COMMAND git archive --prefix=${ARCHIVE_NAME}/ --format=tar.gz HEAD
+        > ${CMAKE_BINARY_DIR}/${ARCHIVE_NAME}.tar.gz
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
