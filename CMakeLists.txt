@@ -48,15 +48,14 @@ configure_file (
 # Build options
 # =============
 
-OPTION(XEUS_GP_BUILD_STATIC "Build xeus-gp static library" ON)
-OPTION(XEUS_GP_BUILD_SHARED "Split xeus-gp build into executable and library" OFF)
-OPTION(XEUS_GP_BUILD_EXECUTABLE "Build the xeus-gp executable" ON)
+option(XEUS_GP_BUILD_STATIC "Build xeus-gp static library" ON)
+option(XEUS_GP_BUILD_SHARED "Split xeus-gp build into executable and library" OFF)
+option(XEUS_GP_BUILD_EXECUTABLE "Build the xeus-gp executable" ON)
 
-OPTION(XEUS_GP_USE_SHARED_XEUS "Link xeus-gp  with the xeus shared library (instead of the static library)" ON)
-OPTION(XEUS_GP_USE_SHARED_XEUS_GP "Link xeus-gp  with the xeus-gp shared library (instead of the static library)" OFF)
+option(XEUS_GP_USE_SHARED_XEUS "Link xeus-gp  with the xeus shared library (instead of the static library)" ON)
+option(XEUS_GP_USE_SHARED_XEUS_GP "Link xeus-gp  with the xeus-gp shared library (instead of the static library)" OFF)
 
-OPTION(XEUS_GP_INSTALL_CMAKE_FILES "Install the .cmake files" OFF)
-
+option(XEUS_GP_INSTALL_CMAKE_FILES "Install the .cmake files" OFF)
 
 # Dependencies
 # ============
