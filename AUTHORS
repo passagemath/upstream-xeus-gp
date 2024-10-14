@@ -1,2 +1,22 @@
+Author:
+========
 Bill Allombert <Bill.Allombert@math.u-bordeaux.fr>
-(with help from templates from the xeus project).
+
+Acknowledgement:
+=================
+Xeus-GP initial version is based on a cookiecutter template by the xeus project.
+
+Edgar Costa provided lot of feed-back on the interface.
+
+Inspiration:
+============
+
+We were inspired by two PARI/GP jupyter kernels, with slighty difference 
+interfaces:
+https://github.com/sagemath/pari-jupyter
+by Jeroen Demeyer et al, using cypari2
+and
+https://github.com/edgarcosta/pari-jupyter
+by Edgar Costa using expect and gp.
+
+Xeus-GP interface is closer to the later.

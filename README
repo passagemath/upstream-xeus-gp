@@ -7,6 +7,9 @@ New versions are available at
 <https://pari.math.u-bordeaux.fr/download.html> and
 <https://pari.math.u-bordeaux.fr/pub/pari/XEUS-GP>.
 
+GIT repository:
+https://pari.math.u-bordeaux.fr/git/xeus-gp.git
+
 =======================================================================
 
 Xeus-GP is a Jupyter [1] kernel for PARI/GP [2] based on xeus [3].

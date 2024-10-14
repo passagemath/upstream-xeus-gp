@@ -1,4 +1,4 @@
-/* Copyright (C) 2023 The PARI group.
+/* Copyright (C) 2024 The PARI group.
 
 This file is part of the PARI-XEUS package.
 
