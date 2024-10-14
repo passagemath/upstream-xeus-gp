@@ -233,7 +233,7 @@ namespace xeus_gp
     {
 
         const std::string  protocol_version = "5.3";
-        const std::string  implementation = "xgp";
+        const std::string  implementation = "xeus-gp";
         const std::string  implementation_version = XEUS_GP_VERSION;
         const std::string  language_name = "gp";
         const std::string  language_version = PARIVERSION;

@@ -1,0 +1,38 @@
+XEUS-GP, PARI/GP Jupyter kernel
+       Copyright (C) 2024 The PARI Group, Bordeaux.
+
+XEUS-GP is part of the PARI/GP system, http://pari.math.u-bordeaux.fr/.
+
+New versions are available at
+<https://pari.math.u-bordeaux.fr/download.html> and
+<https://pari.math.u-bordeaux.fr/pub/pari/XEUS-GP>.
+
+=======================================================================
+
+Xeus-GP is a Jupyter [1] kernel for PARI/GP [2] based on xeus [3].
+The interface has been designe to mirror the behaviour of GP.
+
+[1] https://jupyter.org/
+[2] https://pari.math.u-bordeaux.fr/
+[3] https://github.com/jupyter-xeus/xeus
+
+Xeus-GP requires PARI >= 2.17, cmake >= 3.5, xeus >=3.0.5 and xtl >= 0.7.0 to
+build.
+
+To build from source:
+cmake .
+make 
+
+========================================================================
+
+XEUS-GP is free software; you can redistribute it and/or modify it under the terms
+of the GNU General Public License as published by the Free Software Foundation;
+either version 2 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE.  See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with
+this program; if not, write to the Free Software Foundation, Inc., 51 Franklin
+Street, Fifth Floor, Boston, MA 02110-1301 USA.

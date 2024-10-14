@@ -87,14 +87,14 @@ int main(int argc, char* argv[])
 {
     if (should_print_version(argc, argv))
     {
-        std::clog << "xgp " << XEUS_GP_VERSION  << std::endl;
+        std::clog << "xeus-gp " << XEUS_GP_VERSION  << std::endl;
         return 0;
     }
 
     // If we are called from the Jupyter launcher, silence all logging. This
     // is important for a JupyterHub configured with cleanup_servers = False:
     // Upon restart, spawned single-user servers keep running but without the
-    // std* streams. When a user then tries to start a new kernel, xgp
+    // std* streams. When a user then tries to start a new kernel, xeus-gp
     // will get a SIGPIPE and exit.
     if (std::getenv("JPY_PARENT_PID") != NULL)
     {
@@ -127,7 +127,7 @@ int main(int argc, char* argv[])
                              xeus::make_xserver_zmq);
 
         std::cout <<
-            "Starting xgp kernel...\n\n"
+            "Starting xeus-gp kernel...\n\n"
             "If you want to connect to this kernel from an other client, you can use"
             " the " + connection_filename + " file."
             << std::endl;
@@ -143,7 +143,7 @@ int main(int argc, char* argv[])
 
         const auto& config = kernel.get_config();
         std::cout <<
-            "Starting xgp kernel...\n\n"
+            "Starting xeus-gp kernel...\n\n"
             "If you want to connect to this kernel from an other client, just copy"
             " and paste the following content inside of a `kernel.json` file. And then run for example:\n\n"
             "# jupyter console --existing kernel.json\n\n"

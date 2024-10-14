@@ -1,7 +1,7 @@
 {
-  "display_name": "gp 2.15 (xgp)",
+  "display_name": "PARI/GP (xeus-gp)",
   "argv": [
-      "@XEUS_GP_KERNELSPEC_PATH@xgp",
+      "@XEUS_GP_KERNELSPEC_PATH@xeus-gp",
       "-f",
       "{connection_file}"
   ],

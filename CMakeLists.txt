@@ -41,21 +41,19 @@ if (NOT DEFINED XEUS_GP_KERNELSPEC_PATH)
 endif ()
 
 configure_file (
-    "${CMAKE_CURRENT_SOURCE_DIR}/share/jupyter/kernels/xgp/kernel.json.in"
-    "${CMAKE_CURRENT_SOURCE_DIR}/share/jupyter/kernels/xgp/kernel.json"
+    "${CMAKE_CURRENT_SOURCE_DIR}/share/jupyter/kernels/xeus-gp/kernel.json.in"
+    "${CMAKE_CURRENT_SOURCE_DIR}/share/jupyter/kernels/xeus-gp/kernel.json"
 )
 
 # Build options
 # =============
 
-option(XEUS_GP_BUILD_STATIC "Build xeus-gp static library" ON)
-OPTION(XEUS_GP_BUILD_SHARED "Split xgp build into executable and library" OFF)
-OPTION(XEUS_GP_BUILD_EXECUTABLE "Build the xgp executable" ON)
+OPTION(XEUS_GP_BUILD_STATIC "Build xeus-gp static library" ON)
+OPTION(XEUS_GP_BUILD_SHARED "Split xeus-gp build into executable and library" OFF)
+OPTION(XEUS_GP_BUILD_EXECUTABLE "Build the xeus-gp executable" ON)
 
-OPTION(XEUS_GP_USE_SHARED_XEUS "Link xgp  with the xeus shared library (instead of the static library)" ON)
-OPTION(XEUS_GP_USE_SHARED_XEUS_GP "Link xgp  with the xeus-gp shared library (instead of the static library)" OFF)
-
-
+OPTION(XEUS_GP_USE_SHARED_XEUS "Link xeus-gp  with the xeus shared library (instead of the static library)" ON)
+OPTION(XEUS_GP_USE_SHARED_XEUS_GP "Link xeus-gp  with the xeus-gp shared library (instead of the static library)" OFF)
 
 
 
@@ -158,7 +156,7 @@ macro(xeus_gp_set_common_options target_name)
     )
 endmacro()
 
-# Common macro kernels (xgp)
+# Common macro kernels (xeus-gp)
 macro(xeus_gp_set_kernel_options target_name)
     if (XEUS_GP_USE_SHARED_XEUS_GP)
         target_link_libraries(${target_name} PRIVATE xeus-gp)
@@ -244,15 +242,15 @@ if (XEUS_GP_BUILD_STATIC)
     target_link_libraries(xeus-gp-static PRIVATE readline)
 endif ()
 
-# xgp
+# xeus-gp
 # =======
 if (XEUS_GP_BUILD_EXECUTABLE)
     find_package(xeus-zmq 1.0.2 REQUIRED)
-    add_executable(xgp ${XEUS_GP_MAIN_SRC})
-    target_compile_features(xgp PRIVATE cxx_std_14)
-    xeus_gp_set_common_options(xgp)
-    xeus_gp_set_kernel_options(xgp)
-    target_link_libraries(xgp PRIVATE xeus-zmq)
+    add_executable(xeus-gp ${XEUS_GP_MAIN_SRC})
+    target_compile_features(xeus-gp PRIVATE cxx_std_14)
+    xeus_gp_set_common_options(xeus-gp)
+    xeus_gp_set_kernel_options(xeus-gp)
+    target_link_libraries(xeus-gp PRIVATE xeus-zmq)
 endif()
 
 
@@ -277,15 +275,15 @@ if (XEUS_GP_BUILD_SHARED)
            FILE "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}Targets.cmake")
 endif ()
 
-# Install xgp
+# Install xeus-gp
 if (XEUS_GP_BUILD_EXECUTABLE)
-    install(TARGETS xgp
+    install(TARGETS xeus-gp
             RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
     # Configuration and data directories for jupyter and xeus-gp
     set(XJUPYTER_DATA_DIR "share/jupyter"    CACHE STRING "Jupyter data directory")
 
-    # Install xgp Jupyter kernelspec
+    # Install xeus-gp Jupyter kernelspec
     set(KERNELSPEC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/share/jupyter/kernels)
     install(DIRECTORY ${KERNELSPEC_DIR}
             DESTINATION ${XJUPYTER_DATA_DIR}
