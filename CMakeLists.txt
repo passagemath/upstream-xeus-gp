@@ -49,11 +49,11 @@ configure_file (
 # =============
 
 option(XEUS_GP_BUILD_STATIC "Build xeus-gp static library" ON)
-OPTION(XEUS_GP_BUILD_SHARED "Split xgp build into executable and library" ON)
+OPTION(XEUS_GP_BUILD_SHARED "Split xgp build into executable and library" OFF)
 OPTION(XEUS_GP_BUILD_EXECUTABLE "Build the xgp executable" ON)
 
 OPTION(XEUS_GP_USE_SHARED_XEUS "Link xgp  with the xeus shared library (instead of the static library)" ON)
-OPTION(XEUS_GP_USE_SHARED_XEUS_GP "Link xgp  with the xeus shared library (instead of the static library)" ON)
+OPTION(XEUS_GP_USE_SHARED_XEUS_GP "Link xgp  with the xeus-gp shared library (instead of the static library)" OFF)
 
 
 
@@ -240,8 +240,8 @@ if (XEUS_GP_BUILD_STATIC)
         xeus_gp_create_target(xeus-gp-static STATIC xeus-gp)
     endif ()
     list(APPEND XEUS_GP_TARGETS xeus-gp-static)
-    target_link_libraries(xeus-gp PRIVATE pari)
-    target_link_libraries(xeus-gp PRIVATE readline)
+    target_link_libraries(xeus-gp-static PRIVATE pari)
+    target_link_libraries(xeus-gp-static PRIVATE readline)
 endif ()
 
 # xgp
