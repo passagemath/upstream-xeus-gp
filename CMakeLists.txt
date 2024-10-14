@@ -55,6 +55,7 @@ OPTION(XEUS_GP_BUILD_EXECUTABLE "Build the xeus-gp executable" ON)
 OPTION(XEUS_GP_USE_SHARED_XEUS "Link xeus-gp  with the xeus shared library (instead of the static library)" ON)
 OPTION(XEUS_GP_USE_SHARED_XEUS_GP "Link xeus-gp  with the xeus-gp shared library (instead of the static library)" OFF)
 
+OPTION(XEUS_GP_INSTALL_CMAKE_FILES "Install the .cmake files" OFF)
 
 
 # Dependencies
@@ -315,14 +316,13 @@ configure_package_config_file(${PROJECT_NAME}Config.cmake.in
 write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake
                                  VERSION ${${PROJECT_NAME}_VERSION}
                                  COMPATIBILITY AnyNewerVersion)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/CMakeFiles/${PROJECT_NAME}Config.cmake
-              ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake
+if (XEUS_GP_INSTALL_CMAKE_FILES)
+  install(FILES ${CMAKE_CURRENT_BINARY_DIR}/CMakeFiles/${PROJECT_NAME}Config.cmake
+                ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake
+                DESTINATION ${XEUS_GP_CMAKECONFIG_INSTALL_DIR})
+  if (XEUS_GP_BUILD_SHARED)
+      install(EXPORT ${PROJECT_NAME}-targets
+              FILE ${PROJECT_NAME}Targets.cmake
               DESTINATION ${XEUS_GP_CMAKECONFIG_INSTALL_DIR})
-
-if (XEUS_GP_BUILD_SHARED)
-    install(EXPORT ${PROJECT_NAME}-targets
-            FILE ${PROJECT_NAME}Targets.cmake
-            DESTINATION ${XEUS_GP_CMAKECONFIG_INSTALL_DIR})
+  endif ()
 endif ()
-
-
