@@ -4,7 +4,7 @@ XEUS-GP, PARI/GP Jupyter kernel
 XEUS-GP is part of the PARI/GP system, http://pari.math.u-bordeaux.fr/.
 
 New versions are available at
-<https://pari.math.u-bordeaux.fr/download.html> and
+<https://pari.math.u-bordeaux.fr/download.html#xeus-gp> and
 <https://pari.math.u-bordeaux.fr/pub/pari/XEUS-GP>.
 
 GIT repository:
@@ -13,7 +13,7 @@ https://pari.math.u-bordeaux.fr/git/xeus-gp.git
 =======================================================================
 
 Xeus-GP is a Jupyter [1] kernel for PARI/GP [2] based on xeus [3].
-The interface has been designe to mirror the behaviour of GP.
+The interface has been designed to mirror the behaviour of GP.
 
 [1] https://jupyter.org/
 [2] https://pari.math.u-bordeaux.fr/
