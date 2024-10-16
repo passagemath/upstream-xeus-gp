@@ -326,6 +326,8 @@ if (XEUS_GP_INSTALL_CMAKE_FILES)
   endif ()
 endif ()
 
+install(FILES xeus-gp.1 DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
+
 # Build tarball from git
 
 set(ARCHIVE_NAME ${PROJECT_NAME}-${${PROJECT_NAME}_VERSION})
