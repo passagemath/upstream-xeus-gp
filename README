@@ -19,8 +19,8 @@ The interface has been designed to mirror the behaviour of GP.
 [2] https://pari.math.u-bordeaux.fr/
 [3] https://github.com/jupyter-xeus/xeus
 
-Xeus-GP requires PARI >= 2.17, cmake >= 3.5, xeus >=3.0.5 and xtl >= 0.7.0 to
-build.
+Xeus-GP requires PARI >= 2.17, cmake >= 3.10, xeus >= 5.0, xeus-zmq >= 3.0 and
+xtl >= 0.7.0 to build.
 
 To build from source:
 cmake .

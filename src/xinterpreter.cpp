@@ -147,12 +147,11 @@ namespace xeus_gp
         xeus::register_interpreter(this);
     }
 
-    nl::json interpreter::execute_request_impl(int n/*execution_counter*/, // Typically the cell number
-                                               const  std::string & code, // Code to execute
-                                               bool,
-                                               bool /*store*/,
-                                               nl::json /*user_expressions*/,
-                                               bool /*allow_stdin*/)
+    void interpreter::execute_request_impl(send_reply_callback cb,
+                                           int n,
+                                           const std::string& code,
+                                           xeus::execute_request_config /*config*/,
+                                           nl::json /*user_expressions*/)
     {
       const char * str = code.c_str();
       struct gp_context rec;
@@ -167,6 +166,7 @@ namespace xeus_gp
           gp_context_save(&rec);
         set_avma(pari_mainstack->top);
         parivstack_reset();
+        res = 1;
       } else
       {
         os_signal(SIGINT, pari_sighandler);
@@ -174,9 +174,9 @@ namespace xeus_gp
         os_signal(SIGINT, SIG_IGN);
       }
       if (!res)
-        return xeus::create_successful_reply();
+        cb(xeus::create_successful_reply());
       else
-        return xeus::create_error_reply();
+        cb(xeus::create_error_reply());
     }
 
     void interpreter::configure_impl()

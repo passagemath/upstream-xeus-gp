@@ -17,7 +17,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA. */
 
 // Project version
 #define XEUS_GP_VERSION_MAJOR 0
-#define XEUS_GP_VERSION_MINOR 0
+#define XEUS_GP_VERSION_MINOR 1
 #define XEUS_GP_VERSION_PATCH 0
 
 // Composing the version string from major, minor and patch
