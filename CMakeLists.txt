@@ -60,13 +60,9 @@ option(XEUS_GP_INSTALL_CMAKE_FILES "Install the .cmake files" OFF)
 # Dependencies
 # ============
 
-set(xtl_REQUIRED_VERSION 0.7.0)
 set(xeus_REQUIRED_VERSION 5.0.0)
 set(xeus-zmq_REQUIRED_VERSION 3.0.0)
 
-if (NOT TARGET xtl)
-    find_package(xtl ${xtl_REQUIRED_VERSION} REQUIRED)
-endif ()
 if (NOT TARGET xeus AND NOT TARGET xeus-static)
     find_package(xeus ${xeus_REQUIRED_VERSION} REQUIRED)
 endif ()
@@ -206,7 +202,6 @@ macro(xeus_gp_create_target target_name linkage output_name)
         set(XEUS_GP_XEUS_TARGET xeus-static)
     endif ()
 
-    target_link_libraries(${target_name} PUBLIC ${XEUS_GP_XEUS_TARGET} xtl)
     if (WIN32 OR CYGWIN)
         #
     elseif (APPLE)
