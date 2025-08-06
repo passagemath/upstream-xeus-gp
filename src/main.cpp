@@ -17,7 +17,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA. */
 #include <string>
 #include <utility>
 
-#ifdef __GNUC__
+#ifdef __GLIBC__
 #include <stdio.h>
 #include <execinfo.h>
 #include <signal.h>
@@ -38,7 +38,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA. */
 
 #include <pari/pari.h>
 
-#ifdef __GNUC__
+#ifdef __GLIBC__
 void handler(int sig)
 {
     void* array[10];
@@ -105,7 +105,7 @@ int main(int argc, char* argv[])
     }
 
     // Registering SIGSEGV handler
-#ifdef __GNUC__
+#ifdef __GLIBC__
     std::clog << "registering handler for SIGSEGV" << std::endl;
     signal(SIGSEGV, handler);
 #endif
